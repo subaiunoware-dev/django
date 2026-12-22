@@ -1,0 +1,76 @@
+{% extends 'tracker/base_student.html' %}
+
+{% block title %}My Profile | TaskTracker Student{% endblock %}
+{% block page_heading %}My Profile{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body p-4 p-md-5">
+                <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3 pb-4 mb-4 border-bottom">
+                    <div class="avatar-circle avatar-circle-lg" style="background:#ccfbf1;color:#0f766e;">
+                        {{ student.full_name|slice:":1"|upper }}
+                    </div>
+                    <div class="flex-grow-1">
+                        <h2 class="h4 fw-bold mb-1">{{ student.full_name }}</h2>
+                        <div class="text-secondary small mb-2">{{ student.student_id }} &bull; @{{ student.user.username }}</div>
+                        <span class="badge rounded-pill badge-soft-{{ student.status_badge_class }}">
+                            {{ student.account_status }} Account
+                        </span>
+                    </div>
+                    <div class="text-sm-end">
+                        <div class="small text-secondary">Completion Rate</div>
+                        <div class="h3 fw-bold text-success mb-0">{{ completion_rate }}%</div>
+                        <div class="small text-muted">{{ completed_tasks }}/{{ total_tasks }} tasks</div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded-3 h-100">
+                            <div class="small text-secondary fw-semibold mb-1">Student ID</div>
+                            <div class="fw-bold">{{ student.student_id }}</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded-3 h-100">
+                            <div class="small text-secondary fw-semibold mb-1">Username</div>
+                            <div class="fw-bold">{{ student.user.username }}</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded-3 h-100">
+                            <div class="small text-secondary fw-semibold mb-1">Email Address</div>
+                            <div class="fw-semibold">{{ student.email }}</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded-3 h-100">
+                            <div class="small text-secondary fw-semibold mb-1">Phone Number</div>
+                            <div class="fw-semibold">{{ student.phone_number }}</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded-3 h-100">
+                            <div class="small text-secondary fw-semibold mb-1">Course Name</div>
+                            <div class="fw-semibold">{{ student.course_name }}</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded-3 h-100">
+                            <div class="small text-secondary fw-semibold mb-1">Joining Date</div>
+                            <div class="fw-semibold">{{ student.joining_date }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center">
+                    <small class="text-muted">Need to update your profile? Please contact the administrator.</small>
+                    <a href="{% url 'student_tasks' %}" class="btn btn-sm btn-outline-primary">Go to My Tasks</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

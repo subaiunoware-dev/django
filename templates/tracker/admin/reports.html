@@ -1,0 +1,182 @@
+{% extends 'tracker/base_admin.html' %}
+
+{% block title %}Progress Reports | TaskTracker Admin{% endblock %}
+{% block page_heading %}Student Progress Reports{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4 no-print">
+    <p class="text-secondary mb-0">Track task completion rates across students and courses.</p>
+    <button type="button" onclick="window.print()" class="btn btn-outline-dark btn-sm">
+        <i class="bi bi-printer me-1"></i>Print Report
+    </button>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4 no-print">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label for="courseFilter" class="form-label small fw-semibold mb-1">Course</label>
+                <select id="courseFilter" name="course" class="form-select">
+                    <option value="">All Courses</option>
+                    {% for course in courses %}
+                        <option value="{{ course }}" {% if course_filter == course %}selected{% endif %}>{{ course }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="reportStatus" class="form-label small fw-semibold mb-1">Account Status</label>
+                <select id="reportStatus" name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    <option value="Active" {% if status_filter == 'Active' %}selected{% endif %}>Active</option>
+                    <option value="Inactive" {% if status_filter == 'Inactive' %}selected{% endif %}>Inactive</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">Apply</button>
+                <a href="{% url 'progress_reports' %}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card stat-card text-center">
+            <div class="card-body py-3">
+                <div class="small text-secondary fw-semibold">Total Tasks</div>
+                <div class="h3 fw-bold mb-0">{{ overall_total }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card text-center">
+            <div class="card-body py-3">
+                <div class="small text-secondary fw-semibold">Pending</div>
+                <div class="h3 fw-bold text-warning mb-0">{{ overall_pending }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card text-center">
+            <div class="card-body py-3">
+                <div class="small text-secondary fw-semibold">In Progress</div>
+                <div class="h3 fw-bold text-primary mb-0">{{ overall_in_progress }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card text-center">
+            <div class="card-body py-3">
+                <div class="small text-secondary fw-semibold">Completed ({{ overall_rate }}%)</div>
+                <div class="h3 fw-bold text-success mb-0">{{ overall_completed }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart -->
+{% if report_rows %}
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="bi bi-bar-chart-line me-2 text-primary"></i>Task Status Comparison by Student
+    </div>
+    <div class="card-body">
+        <div class="chart-container" style="height: 290px;">
+            <canvas id="reportsBarChart"></canvas>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Progress Table -->
+<div class="card">
+    <div class="card-header">Student Progress Summary</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Full Name</th>
+                        <th>Course</th>
+                        <th>Total</th>
+                        <th>Pending</th>
+                        <th>In Progress</th>
+                        <th>Completed</th>
+                        <th style="min-width: 170px;">Completion Rate</th>
+                        <th class="text-end no-print">Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in report_rows %}
+                        <tr>
+                            <td class="fw-semibold">{{ row.student_id }}</td>
+                            <td>{{ row.full_name }}</td>
+                            <td class="text-secondary">{{ row.course_name }}</td>
+                            <td class="fw-semibold">{{ row.total_tasks }}</td>
+                            <td><span class="badge badge-soft-warning">{{ row.pending_tasks }}</span></td>
+                            <td><span class="badge badge-soft-info">{{ row.in_progress_tasks }}</span></td>
+                            <td><span class="badge badge-soft-success">{{ row.completed_tasks }}</span></td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="progress progress-thin flex-grow-1">
+                                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ row.completion_rate }}%;"></div>
+                                    </div>
+                                    <span class="small fw-semibold">{{ row.completion_rate }}%</span>
+                                </div>
+                            </td>
+                            <td class="text-end no-print">
+                                <a href="{% url 'student_detail' row.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="9" class="text-center text-muted py-5">
+                                No student records match the selected filters.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{{ chart_data|json_script:"reports-chart-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const canvas = document.getElementById('reportsBarChart');
+    const dataEl = document.getElementById('reports-chart-data');
+    if (!canvas || !dataEl || typeof Chart === 'undefined') return;
+
+    const data = JSON.parse(dataEl.textContent);
+    new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels: data.labels,
+            datasets: [
+                { label: 'Completed', data: data.completed, backgroundColor: '#22c55e' },
+                { label: 'In Progress', data: data.in_progress, backgroundColor: '#3b82f6' },
+                { label: 'Pending', data: data.pending, backgroundColor: '#f59e0b' }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: { stacked: true },
+                y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 } }
+            },
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

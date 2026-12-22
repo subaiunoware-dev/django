@@ -1,0 +1,198 @@
+{% extends 'tracker/base_student.html' %}
+
+{% block title %}Student Dashboard | TaskTracker{% endblock %}
+{% block page_heading %}Welcome, {{ student.full_name }}{% endblock %}
+
+{% block content %}
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between gap-2">
+                <div>
+                    <div class="text-secondary small fw-semibold mb-1">Total Assigned</div>
+                    <div class="stat-value text-dark">{{ total_tasks }}</div>
+                    <small class="text-muted">All tasks</small>
+                </div>
+                <div class="stat-icon bg-secondary bg-opacity-10 text-secondary">
+                    <i class="bi bi-list-check"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between gap-2">
+                <div>
+                    <div class="text-secondary small fw-semibold mb-1">Completed</div>
+                    <div class="stat-value text-success">{{ completed_tasks }}</div>
+                    <small class="text-success">{{ completion_rate }}% done</small>
+                </div>
+                <div class="stat-icon" style="background:#dcfce7;color:#15803d;">
+                    <i class="bi bi-check2-circle"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between gap-2">
+                <div>
+                    <div class="text-secondary small fw-semibold mb-1">In Progress</div>
+                    <div class="stat-value text-primary">{{ in_progress_tasks }}</div>
+                    <small class="text-muted">Currently working</small>
+                </div>
+                <div class="stat-icon" style="background:#dbeafe;color:#1d4ed8;">
+                    <i class="bi bi-arrow-repeat"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between gap-2">
+                <div>
+                    <div class="text-secondary small fw-semibold mb-1">Pending</div>
+                    <div class="stat-value text-warning">{{ pending_tasks }}</div>
+                    <small class="text-muted">To be started</small>
+                </div>
+                <div class="stat-icon" style="background:#fef3c7;color:#b45309;">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Overall Progress Bar -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+                <div class="fw-semibold">My Overall Progress</div>
+                <small class="text-secondary">{{ completed_tasks }} of {{ total_tasks }} tasks completed</small>
+            </div>
+            <span class="h4 fw-bold text-success mb-0">{{ completion_rate }}%</span>
+        </div>
+        <div class="progress progress-thin">
+            <div class="progress-bar bg-success" role="progressbar" style="width: {{ completion_rate }}%;" aria-valuenow="{{ completion_rate }}" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Progress Chart -->
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-pie-chart me-2" style="color:#0d9488;"></i>Task Status
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                {% if total_tasks > 0 %}
+                    <div class="chart-container">
+                        <canvas id="studentStatusChart"></canvas>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                        No tasks assigned yet.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Assigned Tasks -->
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-clock-history me-2" style="color:#0d9488;"></i>Recent Assigned Tasks</span>
+                <a href="{% url 'student_tasks' %}" class="btn btn-sm btn-link text-decoration-none p-0">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Task Title</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in recent_assignments %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">{{ item.task.title }}</div>
+                                        <div class="small text-muted">Assigned: {{ item.assigned_date }}</div>
+                                    </td>
+                                    <td>
+                                        {{ item.task.due_date }}
+                                        {% if item.is_overdue %}
+                                            <span class="badge badge-soft-danger ms-1">Overdue</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge rounded-pill badge-soft-{{ item.status_badge_class }}">
+                                            {{ item.status }}
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <a href="{% url 'student_task_detail' item.pk %}" class="btn btn-sm btn-outline-primary">
+                                            Open
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">
+                                        You have no assigned tasks right now.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ chart_data|json_script:"student-chart-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const canvas = document.getElementById('studentStatusChart');
+    const dataEl = document.getElementById('student-chart-data');
+    if (!canvas || !dataEl || typeof Chart === 'undefined') return;
+
+    const data = JSON.parse(dataEl.textContent);
+    new Chart(canvas, {
+        type: 'doughnut',
+        data: {
+            labels: data.labels,
+            datasets: [{
+                data: data.values,
+                backgroundColor: ['#f59e0b', '#3b82f6', '#22c55e'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

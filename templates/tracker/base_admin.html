@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block body %}
+<div class="app-wrapper">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <!-- Admin Sidebar -->
+    <aside id="appSidebar" class="sidebar sidebar-admin">
+        <div class="sidebar-brand">
+            <a href="{% url 'admin_dashboard' %}" class="text-decoration-none text-white d-flex align-items-center gap-2">
+                <span class="bg-primary rounded-3 d-inline-flex align-items-center justify-content-center" style="width:38px;height:38px;">
+                    <i class="bi bi-kanban fs-5 text-white"></i>
+                </span>
+                <div>
+                    <div class="fw-bold lh-sm">TaskTracker</div>
+                    <small class="text-white-50">Admin Panel</small>
+                </div>
+            </a>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="sidebar-section-label">Overview</div>
+            <a href="{% url 'admin_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+
+            <div class="sidebar-section-label mt-2">Students</div>
+            <a href="{% url 'student_list' %}" class="nav-link {% if request.resolver_match.url_name in 'student_list student_detail student_edit' %}active{% endif %}">
+                <i class="bi bi-people"></i> All Students
+            </a>
+            <a href="{% url 'student_add' %}" class="nav-link {% if request.resolver_match.url_name == 'student_add' %}active{% endif %}">
+                <i class="bi bi-person-plus"></i> Add Student
+            </a>
+
+            <div class="sidebar-section-label mt-2">Tasks</div>
+            <a href="{% url 'task_list' %}" class="nav-link {% if request.resolver_match.url_name in 'task_list task_edit' %}active{% endif %}">
+                <i class="bi bi-list-task"></i> All Tasks
+            </a>
+            <a href="{% url 'task_add' %}" class="nav-link {% if request.resolver_match.url_name == 'task_add' %}active{% endif %}">
+                <i class="bi bi-plus-circle"></i> Create Task
+            </a>
+            <a href="{% url 'task_assign' %}" class="nav-link {% if request.resolver_match.url_name == 'task_assign' %}active{% endif %}">
+                <i class="bi bi-person-check"></i> Assign Existing Task
+            </a>
+
+            <div class="sidebar-section-label mt-2">Analytics</div>
+            <a href="{% url 'progress_reports' %}" class="nav-link {% if request.resolver_match.url_name == 'progress_reports' %}active{% endif %}">
+                <i class="bi bi-bar-chart-line"></i> Progress Reports
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-light btn-sm w-100 d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-area">
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button type="button" id="sidebarToggle" class="btn btn-light btn-sm d-lg-none" aria-label="Toggle Menu">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+                <h1 class="h5 mb-0 fw-bold">{% block page_heading %}Admin Panel{% endblock %}</h1>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge rounded-pill badge-soft-info px-3 py-2 d-none d-sm-inline-flex align-items-center gap-1">
+                    <i class="bi bi-shield-lock"></i> Admin
+                </span>
+                <span class="fw-semibold text-secondary small">{{ request.user.username }}</span>
+            </div>
+        </header>
+
+        <main class="content-body">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm border-0" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% endblock %}

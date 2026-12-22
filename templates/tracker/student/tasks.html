@@ -1,0 +1,104 @@
+{% extends 'tracker/base_student.html' %}
+
+{% block title %}My Tasks | TaskTracker Student{% endblock %}
+{% block page_heading %}My Assigned Tasks{% endblock %}
+
+{% block content %}
+<!-- Filter Pills & Search -->
+<div class="card mb-4">
+    <div class="card-body d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'student_tasks' %}" class="btn btn-sm {% if not status_filter %}btn-dark{% else %}btn-outline-secondary{% endif %}">
+                All Tasks
+            </a>
+            {% for value, label in status_choices %}
+                <a href="{% url 'student_tasks' %}?status={{ value|urlencode }}" class="btn btn-sm {% if status_filter == value %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                    {{ label }}
+                </a>
+            {% endfor %}
+        </div>
+
+        <form method="get" class="d-flex gap-2" style="min-width: 260px;">
+            {% if status_filter %}
+                <input type="hidden" name="status" value="{{ status_filter }}">
+            {% endif %}
+            <input type="text" name="q" value="{{ search_query }}" class="form-control form-control-sm" placeholder="Search tasks...">
+            <button type="submit" class="btn btn-sm btn-primary">Search</button>
+        </form>
+    </div>
+</div>
+
+<!-- Tasks Table -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>
+            {% if status_filter %}{{ status_filter }} Tasks{% else %}All Assigned Tasks{% endif %}
+        </span>
+        <span class="badge bg-light text-dark border">{{ assignments|length }} found</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Task Title</th>
+                        <th>Assigned Date</th>
+                        <th>Due Date</th>
+                        <th>Current Status</th>
+                        <th style="min-width: 210px;">Quick Update</th>
+                        <th class="text-end">Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in assignments %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ item.task.title }}</div>
+                                <div class="small text-muted">{{ item.task.description|truncatechars:70 }}</div>
+                            </td>
+                            <td>{{ item.assigned_date }}</td>
+                            <td>
+                                {{ item.task.due_date }}
+                                {% if item.is_overdue %}
+                                    <span class="badge badge-soft-danger ms-1">Overdue</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge rounded-pill badge-soft-{{ item.status_badge_class }}">
+                                    {{ item.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <form method="post" action="{% url 'student_task_update_status' item.pk %}" class="d-flex gap-1">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <select name="status" class="form-select form-select-sm" aria-label="Update status for {{ item.task.title }}">
+                                        {% for value, label in status_choices %}
+                                            <option value="{{ value }}" {% if item.status == value %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-success" title="Save Status">
+                                        <i class="bi bi-check-lg"></i>
+                                    </button>
+                                </form>
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'student_task_detail' item.pk %}" class="btn btn-sm btn-outline-primary">
+                                    View
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-5">
+                                <i class="bi bi-clipboard-check fs-1 d-block mb-2"></i>
+                                No tasks found for this filter.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

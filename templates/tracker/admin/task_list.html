@@ -1,0 +1,129 @@
+{% extends 'tracker/base_admin.html' %}
+
+{% block title %}Tasks | TaskTracker Admin{% endblock %}
+{% block page_heading %}Task Management{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <p class="text-secondary mb-0">Create, assign, update, and monitor student tasks.</p>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'task_assign' %}" class="btn btn-outline-primary">
+            <i class="bi bi-person-check me-1"></i>Assign Existing Task
+        </a>
+        <a href="{% url 'task_add' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>Create New Task
+        </a>
+    </div>
+</div>
+
+<!-- Search & Filter -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label for="taskSearch" class="form-label small fw-semibold mb-1">Search</label>
+                <input type="text" id="taskSearch" name="q" value="{{ search_query }}" class="form-control" placeholder="Search task title or student...">
+            </div>
+            <div class="col-md-3">
+                <label for="taskStatus" class="form-label small fw-semibold mb-1">Status</label>
+                <select id="taskStatus" name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="taskStudent" class="form-label small fw-semibold mb-1">Student</label>
+                <select id="taskStudent" name="student" class="form-select">
+                    <option value="">All Students</option>
+                    {% for s in students %}
+                        <option value="{{ s.pk }}" {% if student_filter == s.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ s.student_id }} - {{ s.full_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+                <a href="{% url 'task_list' %}" class="btn btn-outline-secondary" title="Reset">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Task Assignments Table -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>All Assigned Tasks</span>
+        <span class="badge bg-light text-dark border">{{ assignments|length }} found</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Task Title</th>
+                        <th>Assigned Student</th>
+                        <th>Assigned Date</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in assignments %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ item.task.title }}</div>
+                                <div class="small text-muted">{{ item.task.description|truncatechars:65 }}</div>
+                            </td>
+                            <td>
+                                <a href="{% url 'student_detail' item.student.pk %}" class="text-decoration-none">
+                                    {{ item.student.full_name }}
+                                </a>
+                                <div class="small text-muted">{{ item.student.student_id }}</div>
+                            </td>
+                            <td>{{ item.assigned_date }}</td>
+                            <td>
+                                {{ item.task.due_date }}
+                                {% if item.is_overdue %}
+                                    <span class="badge badge-soft-danger ms-1">Overdue</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge rounded-pill badge-soft-{{ item.status_badge_class }}">
+                                    {{ item.status }}
+                                </span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a href="{% url 'task_edit' item.pk %}" class="btn btn-sm btn-outline-primary" title="Edit Task">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-danger"
+                                    title="Delete Task"
+                                    data-delete-url="{% url 'task_delete' item.pk %}"
+                                    data-delete-message="Are you sure you want to delete task '{{ item.task.title }}' assigned to {{ item.student.full_name }}?"
+                                >
+                                    <i class="bi bi-trash3"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-5">
+                                <i class="bi bi-clipboard-check fs-1 d-block mb-2"></i>
+                                No tasks found. <a href="{% url 'task_add' %}">Create your first task</a>.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

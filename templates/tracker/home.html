@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Task &amp; Progress Management System{% endblock %}
+
+{% block body %}
+<section class="auth-hero">
+    <div class="container">
+        <div class="text-center text-white mb-5">
+            <span class="badge rounded-pill bg-white bg-opacity-25 px-3 py-2 mb-3 fw-semibold">
+                <i class="bi bi-kanban me-1"></i> Django + MySQL Web Application
+            </span>
+            <h1 class="display-5 fw-bold mb-2">Student Task &amp; Progress Management System</h1>
+            <p class="lead text-white-50 mx-auto" style="max-width: 640px;">
+                A simple, clean platform for managing student profiles, assigning tasks, updating status, and tracking progress in real time.
+            </p>
+        </div>
+
+        {% if messages %}
+            <div class="mx-auto mb-4" style="max-width: 780px;">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show border-0 shadow" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="row g-4 justify-content-center mx-auto" style="max-width: 820px;">
+            <div class="col-md-6">
+                <div class="card portal-card h-100 p-4 text-center">
+                    <div class="card-body d-flex flex-column">
+                        <div class="portal-icon bg-primary bg-opacity-10 text-primary mx-auto mb-3">
+                            <i class="bi bi-shield-lock"></i>
+                        </div>
+                        <h3 class="h4 fw-bold mb-2">Admin Panel</h3>
+                        <p class="text-secondary mb-4 flex-grow-1">
+                            Manage student records, create and assign tasks, monitor completion status, and view progress reports.
+                        </p>
+                        <a href="{% url 'admin_login' %}" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Admin Login
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card portal-card h-100 p-4 text-center">
+                    <div class="card-body d-flex flex-column">
+                        <div class="portal-icon mx-auto mb-3" style="background-color:#ccfbf1;color:#0f766e;">
+                            <i class="bi bi-mortarboard"></i>
+                        </div>
+                        <h3 class="h4 fw-bold mb-2">Student Portal</h3>
+                        <p class="text-secondary mb-4 flex-grow-1">
+                            View your profile, check assigned tasks, update task statuses, and track your personal completion progress.
+                        </p>
+                        <a href="{% url 'student_login' %}" class="btn btn-lg w-100 text-white" style="background-color:#0d9488;">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Student Login
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

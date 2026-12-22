@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block body %}
+<div class="app-wrapper">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <!-- Student Sidebar -->
+    <aside id="appSidebar" class="sidebar sidebar-student">
+        <div class="sidebar-brand">
+            <a href="{% url 'student_dashboard' %}" class="text-decoration-none text-white d-flex align-items-center gap-2">
+                <span class="rounded-3 d-inline-flex align-items-center justify-content-center" style="width:38px;height:38px;background:#14b8a6;">
+                    <i class="bi bi-mortarboard fs-5 text-white"></i>
+                </span>
+                <div>
+                    <div class="fw-bold lh-sm">TaskTracker</div>
+                    <small class="text-white-50">Student Portal</small>
+                </div>
+            </a>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="sidebar-section-label">Workspace</div>
+            <a href="{% url 'student_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+            <a href="{% url 'student_tasks' %}" class="nav-link {% if request.resolver_match.url_name in 'student_tasks student_task_detail' and not request.GET.status %}active{% endif %}">
+                <i class="bi bi-list-check"></i> My Tasks
+            </a>
+            <a href="{% url 'student_tasks' %}?status=Pending" class="nav-link {% if request.GET.status == 'Pending' %}active{% endif %}">
+                <i class="bi bi-hourglass-split"></i> Pending Tasks
+            </a>
+            <a href="{% url 'student_tasks' %}?status=In%20Progress" class="nav-link {% if request.GET.status == 'In Progress' %}active{% endif %}">
+                <i class="bi bi-arrow-repeat"></i> In Progress
+            </a>
+            <a href="{% url 'student_tasks' %}?status=Completed" class="nav-link {% if request.GET.status == 'Completed' %}active{% endif %}">
+                <i class="bi bi-check2-circle"></i> Completed Tasks
+            </a>
+
+            <div class="sidebar-section-label mt-2">Account</div>
+            <a href="{% url 'student_profile' %}" class="nav-link {% if request.resolver_match.url_name == 'student_profile' %}active{% endif %}">
+                <i class="bi bi-person-badge"></i> My Profile
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-light btn-sm w-100 d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-area">
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button type="button" id="sidebarToggle" class="btn btn-light btn-sm d-lg-none" aria-label="Toggle Menu">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+                <h1 class="h5 mb-0 fw-bold">{% block page_heading %}Student Portal{% endblock %}</h1>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge rounded-pill badge-soft-success px-3 py-2 d-none d-sm-inline-flex align-items-center gap-1">
+                    <i class="bi bi-person-check"></i> {{ request.user.student_profile.student_id }}
+                </span>
+                <span class="fw-semibold text-secondary small">{{ request.user.student_profile.full_name }}</span>
+            </div>
+        </header>
+
+        <main class="content-body">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm border-0" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% endblock %}
