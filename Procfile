@@ -1,0 +1,1 @@
+web: python manage.py migrate --noinput && python manage.py collectstatic --noinput && { [ -z "$DJANGO_SUPERUSER_PASSWORD" ] || python manage.py createsuperuser --noinput || true; } && gunicorn --bind 0.0.0.0:${PORT:-8000} student_task_system.wsgi:application
